@@ -1,0 +1,177 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Section from "../components/Section.astro";
+import SheetForm from "../components/SheetForm.astro";
+
+const fields = [
+  { name: "name", label: "Full name", type: "text", required: true, half: true, autocomplete: "name" },
+  { name: "email", label: "Email address", type: "email", required: true, half: true, autocomplete: "email" },
+  { name: "business", label: "Company / venture", type: "text", required: true, half: true, autocomplete: "organization" },
+  { name: "website", label: "Website or LinkedIn (optional)", type: "url", required: false, half: true, placeholder: "https://" },
+  {
+    name: "stage",
+    label: "Where are you in your journey?",
+    type: "select",
+    required: true,
+    placeholder: "Please choose",
+    options: [
+      "Shaping an early-stage idea",
+      "Launching a new venture",
+      "Repositioning an existing business",
+      "Growing / scaling",
+    ],
+  },
+  {
+    name: "services",
+    label: "What would you like to explore?",
+    type: "checkboxes",
+    required: true,
+    options: [
+      "Called to Create: the 52-Day Build",
+      "Vision and Brand Strategy",
+      "Brand Identity and Creative Direction",
+      "Business and Venture Design",
+      "Founder Advisory and Execution",
+      "Not sure yet",
+    ],
+  },
+  {
+    name: "vision",
+    label: "Tell us about your vision",
+    type: "textarea",
+    required: true,
+    placeholder: "What you are building, where you are today and what support you need",
+  },
+] satisfies Parameters<typeof SheetForm>[0]["fields"];
+---
+
+<BaseLayout
+  title="Founder Design Studio | The Upper Room Collective"
+  description="Request a complimentary Founder Design Studio consultation for tailored support with business strategy, brand, and venture design."
+  bare
+>
+  <Section labelledby="consultation-heading" spacing="tight" class="studio">
+    <header class="studio__intro">
+      <p class="studio__eyebrow">Request a consultation</p>
+      <h1 id="consultation-heading">Tell us about your vision.</h1>
+      <p>Share where you are and where you are going. Tanya personally reviews every request and will be in touch to arrange a conversation. Consulting is advisory. It is not an investment, admission to an accelerator, or a guarantee of specific results.</p>
+    </header>
+    <SheetForm
+      id="consultation"
+      formName="Consultation"
+      fields={fields}
+      submitLabel="Request a consultation"
+      success={{
+        heading: "Thank you. Your request is in.",
+        body: "Tanya personally reviews every request and will be in touch to arrange a conversation.",
+      }}
+    >
+      <p slot="privacy" class="studio__privacy">See our <a href="/privacy">Privacy Notice</a>. Your details are never sold.</p>
+      <span slot="submit-icon" aria-hidden="true">→</span>
+    </SheetForm>
+  </Section>
+</BaseLayout>
+
+<style>
+  /* stylelint-disable scale-unlimited/declaration-strict-value -- Font faces declare the names used by the scoped font tokens. */
+  @font-face {
+    font-family: "Cormorant Garamond";
+    src: url("../../reference/legacy-site/assets/fonts/cormorant-garamond-latin-300-normal.woff2") format("woff2");
+    font-weight: 300;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: Montserrat;
+    src: url("../../reference/legacy-site/assets/fonts/montserrat-latin-500-normal.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: Inter;
+    src: url("../../reference/legacy-site/assets/fonts/inter-latin-400-normal.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+  }
+
+  /* stylelint-enable scale-unlimited/declaration-strict-value */
+
+  .studio {
+    --surface: var(--ivory-50);
+    --font-display: "Cormorant Garamond", Georgia, serif;
+    --font-body: "Inter", Arial, sans-serif;
+    --studio-label-font: "Montserrat", "Arial", sans-serif;
+
+    font-family: var(--font-body);
+  }
+
+  .studio__intro {
+    display: grid;
+    gap: var(--space-sm);
+    max-width: 47rem;
+    margin-bottom: var(--space-lg);
+  }
+
+  .studio__intro h1 {
+    font-size: var(--text-4xl);
+    font-weight: 300;
+    text-wrap: initial;
+  }
+
+  .studio__eyebrow,
+  .studio :global(.sheet-form__field > label),
+  .studio :global(.sheet-form__group > legend),
+  .studio :global(.sheet-form__submit) {
+    font-family: var(--studio-label-font);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  .studio__eyebrow,
+  .studio__privacy a {
+    color: var(--accent);
+  }
+
+  .studio__privacy {
+    font-size: var(--text-sm);
+  }
+
+  .studio__privacy a {
+    text-decoration: underline;
+  }
+
+  .studio :global(.sheet-form__options) {
+    gap: var(--space-2xs) var(--space-sm);
+    padding-left: 0;
+  }
+
+  .studio :global(.sheet-form__actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--space-lg);
+  }
+
+  .studio :global(.sheet-form__submit) {
+    display: inline-flex;
+    gap: var(--space-xs);
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    min-height: 3rem;
+    margin: 0;
+    padding-inline: var(--space-md);
+    border-radius: var(--radius-pill);
+  }
+
+  @media (width >= 36em) {
+    .studio :global(.sheet-form__options) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
