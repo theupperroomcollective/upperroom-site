@@ -2,9 +2,11 @@
 const BOOK_ID = '1OR81vizK-uNMihNPKq9UBhEAQwYqG8cY-MEDK4giTNs';
 const NOTIFICATION_EMAIL = 'tanya@the5collective.org';
 const FORMS = {
+  Consultation: ['name', 'email', 'business', 'website', 'stage', 'services', 'vision', 'page'],
   Interest: ['name', 'business', 'email', 'phone', 'website', 'linkedin', 'interests', 'building', 'consent', 'page', 'job_title', 'journey'],
   Feedback: ['name', 'email', 'value', 'relevance', 'takeaway', 'preparedness', 'improvements', 'fair_price', 'paid_return', 'experiences', 'priority', 'future_topic', 'recommendation', 'follow_up', 'additional_feedback', 'page']
 };
+const REQUIRED_CONSULTATION = ['name', 'email', 'business', 'stage', 'services', 'vision'];
 const REQUIRED_FEEDBACK = ['name', 'email', 'value', 'relevance', 'takeaway', 'preparedness', 'fair_price', 'paid_return', 'experiences', 'priority', 'recommendation'];
 function doGet() { return json({ok: true}); }
 function doPost(e) {
@@ -14,7 +16,11 @@ function doPost(e) {
   const formName = value('form') || 'Interest';
   const fields = FORMS[formName];
   if (!Object.prototype.hasOwnProperty.call(FORMS, formName)) return json({ok: false, error: 'Unknown form.'});
-  const required = formName === 'Feedback' ? REQUIRED_FEEDBACK : ['name', 'email', 'consent'];
+  const required = {
+    Consultation: REQUIRED_CONSULTATION,
+    Feedback: REQUIRED_FEEDBACK,
+    Interest: ['name', 'email', 'consent']
+  }[formName];
   if (required.some(key => !value(key)) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email'))) {
     return json({ok: false, error: 'Please complete the required fields.'});
   }
@@ -33,7 +39,8 @@ function doPost(e) {
     const submissionId = value('submission_id') || Utilities.getUuid();
     const idColumn = headers.indexOf('submission_id');
     if (idColumn >= 0 && sheet.getLastRow() > 1 && sheet.getRange(2, idColumn + 1, sheet.getLastRow() - 1, 1).createTextFinder(submissionId).matchEntireCell(true).findNext()) return json({ok: true});
-    const formResponseId = saveGoogleFormResponse(formName, p, submissionId);
+    // Consultation requests go to the private intake sheet and Tanya's inbox.
+    const formResponseId = formName === 'Consultation' ? '' : saveGoogleFormResponse(formName, p, submissionId);
     fields.concat(['Google Forms response id', 'submission_id']).forEach(key => { if (!headers.includes(key)) headers.push(key); });
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
     sheet.setFrozenRows(1);
@@ -48,7 +55,11 @@ function doPost(e) {
   try {
     MailApp.sendEmail({
       to: NOTIFICATION_EMAIL,
-      subject: formName === 'Feedback' ? 'New master class feedback — The Upper Room Collective' : 'New website interest submission — The Upper Room Collective',
+      subject: {
+        Consultation: 'New Founder Design Studio consultation request',
+        Feedback: 'New master class feedback — The Upper Room Collective',
+        Interest: 'New website interest submission — The Upper Room Collective'
+      }[formName],
       body: 'A new ' + formName.toLowerCase() + ' response has been saved to your spreadsheet.\n\n' + fields.map(key => key + ': ' + value(key).slice(0, 5000)).join('\n\n') + '\n\nView responses: https://docs.google.com/spreadsheets/d/' + BOOK_ID + '/edit',
       name: 'The Upper Room Collective'
     });
