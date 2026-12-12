@@ -173,13 +173,19 @@
 }
 
 .home-pillar-card {
+  --pillar-radius: 12px;
+  --pillar-inset: clamp(5px, .45vw, 7px);
+  --pillar-photo-radius: calc(var(--pillar-radius) - var(--pillar-inset));
   display: grid;
   grid-template-areas: "photo";
   height: 100%;
   min-height: 13rem;
   aspect-ratio: 3 / 4;
+  padding: var(--pillar-inset);
+  border-radius: var(--pillar-radius);
   overflow: hidden;
-  background: var(--home-ink);
+  background: #fff;
+  box-shadow: 0 2px 12px rgb(36 36 36 / .07);
   text-decoration: none;
 }
 
@@ -191,6 +197,8 @@
 .home-pillar-photo {
   position: relative;
   overflow: hidden;
+  border-radius: var(--pillar-photo-radius);
+  background: var(--home-ink);
 }
 
 .home-pillar-photo img {
@@ -214,6 +222,7 @@
   position: absolute;
   z-index: -1;
   inset: -3.25rem 0 0;
+  border-radius: 0 0 var(--pillar-photo-radius) var(--pillar-photo-radius);
   background: linear-gradient(to bottom, transparent, rgb(20 12 13 / .76) 3.25rem, rgb(20 12 13 / .94));
   pointer-events: none;
   content: "";
