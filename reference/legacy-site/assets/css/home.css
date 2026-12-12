@@ -131,17 +131,16 @@
 
 .home-ecosystem-layout {
   display: grid;
-  align-items: start;
-  gap: clamp(1rem, 3.2vw, 3.5rem);
+  gap: clamp(1.75rem, 3.2vw, 3.5rem);
 }
 
-.home-ecosystem .home-ecosystem-intro h2 {
-  max-width: 16ch;
+.home-ecosystem-intro h2 {
   margin-bottom: 0;
   font-size: clamp(2.7rem, 4vw, 4.15rem);
 }
 
 .home-ecosystem-intro > p {
+  max-width: 64ch;
   font-size: .95rem;
 }
 
@@ -254,12 +253,6 @@
 @media (min-width: 65rem) {
   .home-pillars {
     grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 84rem) {
-  .home-ecosystem-layout {
-    grid-template-columns: minmax(14rem, .22fr) minmax(0, .78fr);
   }
 }
 
