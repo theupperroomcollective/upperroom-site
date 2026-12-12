@@ -24,44 +24,84 @@
   /* 2. Menu ------------------------------------------------------------------- */
   var toggle = document.querySelector(".menu-toggle");
   var panel = document.getElementById("menu-panel");
-  var lastFocus = null;
-  function focusables() { return panel ? Array.prototype.slice.call(panel.querySelectorAll("a[href], button:not([disabled])")) : []; }
-  function openMenu() {
-    lastFocus = document.activeElement;
-    panel.hidden = false;
-    requestAnimationFrame(function () { panel.classList.add("open"); });
-    document.body.classList.add("menu-open");
+  var desktopNav = document.querySelector(".primary-nav");
+  var dropdown = desktopNav.querySelector(".ecosystem-nav");
+  var dropdownLabel = dropdown.querySelector("summary");
+  var compactHeader = window.matchMedia("(max-width: 52rem)");
+
+  toggle.addEventListener("click", function () {
+    panel.showModal();
     toggle.setAttribute("aria-expanded", "true");
-    var f = focusables(); if (f.length) setTimeout(function () { f[0].focus(); }, 60);
-  }
-  function closeMenu(restore) {
-    if (!panel || panel.hidden) return;
-    panel.classList.remove("open");
-    document.body.classList.remove("menu-open");
-    toggle.setAttribute("aria-expanded", "false");
-    setTimeout(function () { panel.hidden = true; }, 300);
-    if (restore !== false && lastFocus) lastFocus.focus();
-  }
-  if (toggle && panel) {
-    toggle.addEventListener("click", openMenu);
-    panel.querySelectorAll("[data-close-menu]").forEach(function (b) { b.addEventListener("click", function () { closeMenu(); }); });
-    panel.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { closeMenu(false); }); });
-    document.addEventListener("keydown", function (e) {
-      if (panel.hidden) return;
-      if (e.key === "Escape") { closeMenu(); return; }
-      if (e.key === "Tab") {
-        var f = focusables(); if (!f.length) return;
-        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
-        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
-      }
-    });
-    window.addEventListener("resize", function () { if (window.innerWidth >= 1080) closeMenu(false); });
-  }
+    var current = panel.querySelector('[aria-current="page"]');
+    if (current) current.focus();
+  });
+  panel.querySelector("[data-close-menu]").addEventListener("click", function () { panel.close(); });
+  panel.addEventListener("close", function () { toggle.setAttribute("aria-expanded", "false"); });
+  panel.addEventListener("click", function (event) {
+    if (event.target === panel || event.target.closest("a")) panel.close();
+  });
+  compactHeader.addEventListener("change", function (event) {
+    if (event.matches) {
+      dropdown.open = false;
+    } else if (panel.open) {
+      panel.close();
+      var active = desktopNav.querySelector('.nav-link[aria-current="page"], [data-current-group] > summary');
+      (active || desktopNav.querySelector(".nav-link")).focus();
+    }
+  });
+  document.addEventListener("click", function (event) {
+    if (dropdown.open && !dropdown.contains(event.target)) dropdown.open = false;
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" || !dropdown.open) return;
+    dropdown.open = false;
+    dropdownLabel.focus();
+  });
 
   /* 3. Header ------------------------------------------------------------------ */
   var header = document.querySelector(".site-header");
-  function onScroll() { if (header) header.classList.toggle("scrolled", window.scrollY > 8); }
-  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  var controls = [...header.querySelectorAll(".logo, .nav-link, summary, .menu-toggle")];
+  var surfaces = [...document.querySelectorAll("main > :is(.hero, .page-hero, .on-burgundy, .essence), .site-footer, [data-header-surface]")];
+  var lightHomeHero = window.matchMedia("(min-width: 900px)");
+  var headerFrame = null;
+
+  function updateHeaderSurface() {
+    headerFrame = null;
+    var darkSurfaces = surfaces.flatMap(function (surface) {
+      if (surface.classList.contains("hero") && lightHomeHero.matches) return [];
+      var color = surface.dataset.headerSurface || "wine";
+      return [{ color: color, bounds: surface.getBoundingClientRect() }];
+    });
+
+    var controlThemes = controls.map(function (control) {
+      var rect = control.getBoundingClientRect();
+      if (!rect.width || !rect.height) return [control, null];
+      var x = rect.left + rect.width / 2;
+      var y = rect.top + rect.height / 2;
+      var surface = darkSurfaces.find(function (entry) {
+        var bounds = entry.bounds;
+        return x >= bounds.left && x < bounds.right && y >= bounds.top && y < bounds.bottom;
+      });
+      return [control, surface && surface.color];
+    });
+
+    for (var [control, color] of controlThemes) {
+      if (color) {
+        if (control.dataset.darkSurface !== color) control.dataset.darkSurface = color;
+      } else control.removeAttribute("data-dark-surface");
+    }
+  }
+
+  function scheduleHeaderUpdate() {
+    if (headerFrame === null) headerFrame = requestAnimationFrame(updateHeaderSurface);
+  }
+
+  window.addEventListener("scroll", scheduleHeaderUpdate, { passive: true });
+  window.addEventListener("resize", scheduleHeaderUpdate);
+  var headerLayout = new ResizeObserver(scheduleHeaderUpdate);
+  headerLayout.observe(header);
+  headerLayout.observe(document.querySelector("main"));
+  updateHeaderSurface();
 
   /* 4. Reveal (only below the first screen) --------------------------------------- */
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
