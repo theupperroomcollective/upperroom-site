@@ -3,12 +3,12 @@ const BOOK_ID = '1OR81vizK-uNMihNPKq9UBhEAQwYqG8cY-MEDK4giTNs';
 const NOTIFICATION_EMAIL = 'tanya@the5collective.org';
 const FORMS = {
   Consultation: ['name', 'email', 'business', 'website', 'stage', 'services', 'vision', 'page'],
-  Interest: ['name', 'business', 'email', 'phone', 'website', 'linkedin', 'interests', 'building', 'consent', 'page', 'job_title', 'journey'],
+  Interest: ['name', 'business', 'email', 'phone', 'website', 'linkedin', 'interests', 'building', 'consent', 'page', 'job_title', 'journey', 'consent_text'],
   Feedback: ['name', 'email', 'value', 'relevance', 'takeaway', 'preparedness', 'improvements', 'fair_price', 'paid_return', 'experiences', 'priority', 'future_topic', 'recommendation', 'follow_up', 'additional_feedback', 'page']
 };
 const REQUIRED_CONSULTATION = ['name', 'email', 'business', 'stage', 'services', 'vision'];
 const REQUIRED_FEEDBACK = ['name', 'email', 'value', 'relevance', 'takeaway', 'preparedness', 'fair_price', 'paid_return', 'experiences', 'priority', 'recommendation'];
-function doGet() { return json({ok: true}); }
+function doGet() { return json({ok: true, version: '2026-12-12'}); }
 function doPost(e) {
   const p = (e && e.parameters) || {};
   const value = key => (p[key] || []).join(', ').trim();
@@ -19,7 +19,7 @@ function doPost(e) {
   const required = {
     Consultation: REQUIRED_CONSULTATION,
     Feedback: REQUIRED_FEEDBACK,
-    Interest: ['name', 'email', 'consent']
+    Interest: ['name', 'business', 'email', 'phone', 'linkedin', 'interests', 'consent', 'job_title', 'journey']
   }[formName];
   if (required.some(key => !value(key)) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value('email'))) {
     return json({ok: false, error: 'Please complete the required fields.'});
@@ -39,13 +39,24 @@ function doPost(e) {
     const submissionId = value('submission_id') || Utilities.getUuid();
     const idColumn = headers.indexOf('submission_id');
     if (idColumn >= 0 && sheet.getLastRow() > 1 && sheet.getRange(2, idColumn + 1, sheet.getLastRow() - 1, 1).createTextFinder(submissionId).matchEntireCell(true).findNext()) return json({ok: true});
-    // Consultation requests go to the private intake sheet and Tanya's inbox.
-    const formResponseId = formName === 'Consultation' ? '' : saveGoogleFormResponse(formName, p, submissionId);
     fields.concat(['Google Forms response id', 'submission_id']).forEach(key => { if (!headers.includes(key)) headers.push(key); });
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
     sheet.setFrozenRows(1);
-    sheet.appendRow(headers.map(key => key === 'Submitted at' ? new Date() : key === 'Google Forms response id' ? formResponseId : key === 'submission_id' ? submissionId : clean(value(key))));
+    sheet.appendRow(headers.map(key => key === 'Submitted at' ? new Date() : key === 'Google Forms response id' ? '' : key === 'submission_id' ? submissionId : clean(value(key))));
     SpreadsheetApp.flush();
+
+    // A native Google Forms failure must not prevent a website response from being saved.
+    if (formName !== 'Consultation') {
+      try {
+        const formResponseId = saveGoogleFormResponse(formName, p, submissionId);
+        const savedId = sheet.getRange(2, headers.indexOf('submission_id') + 1, sheet.getLastRow() - 1, 1)
+          .createTextFinder(submissionId).matchEntireCell(true).findNext();
+        if (savedId) sheet.getRange(savedId.getRow(), headers.indexOf('Google Forms response id') + 1).setValue(formResponseId);
+        SpreadsheetApp.flush();
+      } catch (formError) {
+        console.error(formName + ' saved to Sheets; native Google Forms copy failed: ' + formError);
+      }
+    }
   } catch (error) {
     console.error(error);
     return json({ok: false, error: 'Could not save the submission.'});
