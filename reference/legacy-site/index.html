@@ -19,7 +19,7 @@
     <link rel="preload" href="assets/fonts/cormorant-garamond-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/css/styles.css?v=hero-2">
-    <link rel="stylesheet" href="assets/css/home.css">
+    <link rel="stylesheet" href="assets/css/home.css?v=pillars-1">
     <!-- Analytics: add the analytics snippet here (for example Plausible or Google Analytics). -->
   </head>
   <body>
@@ -114,83 +114,77 @@
         </div>
       </section>
 
-      <section class="home-section home-ecosystem" id="ecosystem" aria-labelledby="eco-h">
-        <div class="wrap home-split">
+      <section class="home-section home-ecosystem" id="ecosystem" data-header-surface="charcoal" aria-labelledby="eco-h">
+        <div class="wrap home-ecosystem-layout">
           <div class="home-stack home-ecosystem-intro">
             <h2 id="eco-h">Where God-Sized Visions Take Shape.</h2>
             <p class="home-lead">Build What Doesn’t Exist Yet.</p>
             <p>Five unique experiences and spaces bringing visionary founders, funders, and builders together through transformative experiences, strategic resources, and meaningful relationships.</p>
             <p class="home-impact">Exceptional People. Extraordinary Visions. Eternal Impact.</p>
           </div>
-          <ol class="home-pillars" role="list">
-            <li>
-              <details name="homepage-pillars" data-header-surface="charcoal" open>
-                <summary>
-                  <span class="home-pillar-number" aria-hidden="true">01</span>
-                  <span>Founder Run Club</span>
-                </summary>
-                <div class="home-pillar-content">
-                  <img src="assets/img/Golden-Hour-Bridge-Run.png" alt="" width="2170" height="725" loading="lazy" decoding="async">
-                  <p>More than a run. Cultivate meaningful relationships with founders, funders, and builders through movement, shared conviction, and a community grounded in faith.</p>
-                  <a class="home-text-link" href="run-club.html#register">Join the next run</a>
-                </div>
-              </details>
-            </li>
-            <li>
-              <details name="homepage-pillars" data-header-surface="charcoal">
-                <summary>
-                  <span class="home-pillar-number" aria-hidden="true">02</span>
-                  <span>Founder Masterclasses</span>
-                </summary>
-                <div class="home-pillar-content">
-                  <img src="assets/img/placeholder-journal.jpg" alt="" width="400" height="378" loading="lazy" decoding="async">
-                  <p>Gain practical knowledge, actionable frameworks, and strategic insights from visionary founders and industry leaders to turn bold ideas into viable, scalable ventures.</p>
-                  <a class="home-text-link" href="masterclasses.html">Explore Masterclasses</a>
-                </div>
-              </details>
-            </li>
-            <li>
-              <details name="homepage-pillars" data-header-surface="charcoal">
-                <summary>
-                  <span class="home-pillar-number" aria-hidden="true">03</span>
-                  <span>Founder Design Studio</span>
-                </summary>
-                <div class="home-pillar-content">
-                  <img src="assets/img/placeholder-studio.jpg" alt="" width="572" height="144" loading="lazy" decoding="async">
-                  <p>Transform bold visions into executable strategies, distinctive brands, and scalable ventures through intentional design and actionable roadmaps.</p>
-                  <a class="home-text-link" href="studio.html">Explore the Studio</a>
-                </div>
-              </details>
-            </li>
-            <li>
-              <details name="homepage-pillars" data-header-surface="charcoal">
-                <summary>
-                  <span class="home-pillar-number" aria-hidden="true">04</span>
-                  <span>Founder Dinners</span>
-                </summary>
-                <div class="home-pillar-content">
-                  <img src="assets/img/placeholder-dinners.jpg" alt="" width="774" height="412" loading="lazy" decoding="async">
-                  <p class="home-kicker">By Invitation</p>
-                  <p>Gather around intentionally curated tables where God-given visions are championed, meaningful conversations unfold, and Kingdom relationships take root.</p>
-                  <a class="home-text-link" href="dinners.html">Explore Founder Dinners</a>
-                </div>
-              </details>
-            </li>
-            <li>
-              <details name="homepage-pillars" data-header-surface="charcoal">
-                <summary>
-                  <span class="home-pillar-number" aria-hidden="true">05</span>
-                  <span>Founder Podcast</span>
-                </summary>
-                <div class="home-pillar-content">
-                  <img src="assets/img/placeholder-podcast.jpg" alt="" width="588" height="144" loading="lazy" decoding="async">
-                  <p class="home-kicker">Coming soon</p>
-                  <p>Discover candid conversations with visionary founders, funders, and builders exploring the faith, conviction, defining decisions, and risks behind ventures pioneering what’s next.</p>
-                  <a class="home-text-link" href="podcast.html#pod-f">Get Launch Updates</a>
-                </div>
-              </details>
-            </li>
-          </ol>
+
+          <div class="home-collection">
+            <a class="home-text-link home-collection-link" href="experiences.html">Explore all five pillars</a>
+            <ul class="home-pillars" role="list">
+              <li>
+                <a class="home-pillar-card" href="run-club.html">
+                  <div class="home-pillar-photo">
+                    <img src="assets/img/founder-run-club-card.jpg" alt="" width="640" height="640" loading="lazy" decoding="async">
+                  </div>
+                  <div class="home-pillar-caption">
+                    <h3>Founder Run Club</h3>
+                    <p>More than a run.</p>
+                  </div>
+                </a>
+              </li>
+              <li>
+                <a class="home-pillar-card" href="masterclasses.html">
+                  <div class="home-pillar-photo">
+                    <img src="assets/img/placeholder-journal.jpg" alt="" width="400" height="378" loading="lazy" decoding="async">
+                  </div>
+                  <div class="home-pillar-caption">
+                    <h3>Founder Masterclasses</h3>
+                    <p>Practical knowledge and actionable frameworks.</p>
+                  </div>
+                </a>
+              </li>
+              <li>
+                <a class="home-pillar-card" href="studio.html">
+                  <div class="home-pillar-photo">
+                    <img src="assets/img/placeholder-studio.jpg" alt="" width="572" height="144" loading="lazy" decoding="async">
+                  </div>
+                  <div class="home-pillar-caption">
+                    <h3>Founder Design Studio</h3>
+                    <p>From bold vision to executable strategy.</p>
+                  </div>
+                </a>
+              </li>
+              <li>
+                <a class="home-pillar-card" href="dinners.html">
+                  <div class="home-pillar-photo">
+                    <img src="assets/img/placeholder-dinners.jpg" alt="" width="774" height="412" loading="lazy" decoding="async">
+                  </div>
+                  <div class="home-pillar-caption">
+                    <h3>Founder Dinners</h3>
+                    <p>Gather around intentionally curated tables.</p>
+                    <p class="home-pillar-status">By invitation</p>
+                  </div>
+                </a>
+              </li>
+              <li>
+                <a class="home-pillar-card" href="podcast.html">
+                  <div class="home-pillar-photo">
+                    <img src="assets/img/placeholder-podcast.jpg" alt="" width="588" height="144" loading="lazy" decoding="async">
+                  </div>
+                  <div class="home-pillar-caption">
+                    <h3>Founder Podcast</h3>
+                    <p>Candid conversations with visionary founders.</p>
+                    <p class="home-pillar-status">Coming soon</p>
+                  </div>
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
       </section>
 
@@ -335,6 +329,6 @@
         </div>
       </div>
     </footer>
-    <script src="assets/js/main.js?v=home-1" defer></script>
+    <script src="assets/js/main.js?v=home-2" defer></script>
   </body>
 </html>

@@ -103,17 +103,6 @@
   headerLayout.observe(document.querySelector("main"));
   updateHeaderSurface();
 
-  // An earlier pillar can collapse above the one the visitor just opened.
-  document.querySelectorAll(".home-pillars summary").forEach(function (summary) {
-    summary.addEventListener("click", function () {
-      requestAnimationFrame(function () {
-        if (summary.parentElement.open && summary.getBoundingClientRect().top < header.getBoundingClientRect().bottom) {
-          summary.scrollIntoView({ block: "start", behavior: "instant" });
-        }
-      });
-    });
-  });
-
   /* 4. Reveal (only below the first screen) --------------------------------------- */
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!reduce && "IntersectionObserver" in window) {
